@@ -102,12 +102,7 @@ public class Main {
 			/*
 			 * Run the user interface
 			 */
-			Runnable ui = new Runnable() {
-				@Override
-				public void run() {
-					UI.getInstance().run();
-				}
-			};
+			Runnable ui = () -> UI.getInstance().run();
 
 			SwingUtilities.invokeLater(ui);
 		} catch (Exception e) {
