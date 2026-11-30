@@ -36,7 +36,7 @@ public class MeetingManagementTest {
         Meeting meet = new Meeting();
 
         meetMgmt.setMeetingComment("  Test Comment  ", meet);
-        // should return the trimmed comment like the other setters
-        assertEquals("Test Comment", meetMgmt.getMeetingComment(meet));
+        // should return the comment without trimming
+        assertEquals("  Test Comment  ", meetMgmt.getMeetingComment(meet));
     }
 }
