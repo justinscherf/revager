@@ -1,6 +1,6 @@
 package org.revager.test.app.comparators;
 
-import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.revager.app.comparators.ProtocolComparator;
 import org.revager.app.model.schema.Protocol;
@@ -8,34 +8,56 @@ import org.revager.app.model.schema.Protocol;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class ProtocolComparatorTest {
-    @Test
-    void testCompare() {
-        // planned-date: 17.11.2026
+
+    private ProtocolComparator protocolComparator;
+    private Protocol prot1;
+    private Protocol prot2;
+
+    /*
+     * Create two protocols with the same date and start before each test
+     */
+    @BeforeEach
+    public void setUp() {
+        protocolComparator = new ProtocolComparator();
+
+        // date: 17.11.2026
         Calendar date = new GregorianCalendar(2026, Calendar.NOVEMBER, 17);
 
-        // planned-start: 08:30:00
+        // start: 08:30:00
         Calendar start = Calendar.getInstance();
         start.clear();                         // 1970-01-01 00:00:00.000
         start.set(Calendar.HOUR_OF_DAY, 8);
         start.set(Calendar.MINUTE, 30);
         start.set(Calendar.SECOND, 0);
 
-        Protocol meet1 = new Protocol();
-        meet1.setStart(start);
-        meet1.setDate(date);
+        prot1 = new Protocol();
+        prot1.setStart(start);
+        prot1.setDate(date);
 
-        Protocol meet2 = new Protocol();
-        meet2.setStart(meet1.getStart());
-        meet2.setDate((meet1.getDate()));
+        prot2 = new Protocol(); // with same values as prot1
+        prot2.setStart(prot1.getStart());
+        prot2.setDate(prot1.getDate());
+    }
 
-        ProtocolComparator ProtocolComparator = new ProtocolComparator();
-        Assertions.assertEquals(0, ProtocolComparator.compare(meet1, meet2));
+    /*
+     * Test compare-function with equal protocols
+     */
+    @Test
+    public void testCompareEqual() {
+        // should return 0 because prot1 equals prot2
+        assertEquals(0, protocolComparator.compare(prot1, prot2));
+    }
 
-        GregorianCalendar plannedDate2 = new GregorianCalendar(2026, Calendar.NOVEMBER, 16);
-        meet2.setDate(plannedDate2);
-
-        Assertions.assertEquals(1, ProtocolComparator.compare(meet1, meet2));
-
+    /*
+     * Test compare-function with different dates
+     */
+    @Test
+    public void testCompareDifferentDate() {
+        prot2.setDate(new GregorianCalendar(2026, Calendar.NOVEMBER, 16)); // change date of prot2
+        // should return 1 because prot1 is later than prot2
+        assertEquals(1, protocolComparator.compare(prot1, prot2));
     }
 }
