@@ -1,4 +1,4 @@
-package org.revager.test.app.comparators;
+package org.revager.app.comparators;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

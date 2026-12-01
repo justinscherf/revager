@@ -1,13 +1,9 @@
-package org.revager.test;
+package regression;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.revager.app.Application;
-import org.revager.app.FindingManagement;
-import org.revager.app.MeetingManagement;
-import org.revager.app.ProtocolManagement;
-import org.revager.app.SeverityManagement;
+import org.revager.app.*;
 import org.revager.app.comparators.MeetingComparator;
 import org.revager.app.model.Data;
 import org.revager.app.model.schema.Finding;

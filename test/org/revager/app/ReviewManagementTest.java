@@ -1,4 +1,4 @@
-package org.revager.test.app;
+package org.revager.app;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
