@@ -166,7 +166,7 @@ public class ResiData extends Observable {
 	 *            the aspectsPath to set
 	 */
 	public void setAspectsPath(String aspectsPath) {
-		if (aspectsPath.trim().equals("")) {
+		if (aspectsPath == null || aspectsPath.trim().equals("")) {
 			aspectsPath = null;
 		}
 
@@ -189,7 +189,7 @@ public class ResiData extends Observable {
 	 *            the catalogPath to set
 	 */
 	public void setCatalogPath(String catalogPath) {
-		if (catalogPath.trim().equals("")) {
+		if (catalogPath == null || catalogPath.trim().equals("")) {
 			catalogPath = null;
 		}
 
@@ -212,7 +212,7 @@ public class ResiData extends Observable {
 	 *            the reviewPath to set
 	 */
 	public void setReviewPath(String reviewPath) {
-		if (reviewPath.trim().equals("")) {
+		if (reviewPath == null || reviewPath.trim().equals("")) {
 			reviewPath = null;
 		}
 
