@@ -1,8 +1,0 @@
-<component name="libraryTable">
-  <library name="glassfish.jaxb.runtime" type="repository">
-    <properties maven-id="org.glassfish.jaxb:jaxb-runtime:4.0.5" />
-    <CLASSES />
-    <JAVADOC />
-    <SOURCES />
-  </library>
-</component>
