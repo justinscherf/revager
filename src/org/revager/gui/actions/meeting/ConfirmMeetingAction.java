@@ -23,8 +23,8 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
-import javax.swing.*;
-
+import javax.swing.AbstractAction;
+import javax.swing.JOptionPane;
 import org.revager.app.Application;
 import org.revager.app.model.schema.Meeting;
 import org.revager.gui.UI;
