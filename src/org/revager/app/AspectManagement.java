@@ -367,7 +367,7 @@ public class AspectManagement {
 	public Aspect addAspect(Aspect asp) {
 		Aspect aspect = null;
 
-		if (!resiData.getReview().getAspects().contains(asp) && !isAspect(asp)) {
+		if (asp != null && !resiData.getReview().getAspects().contains(asp) && !isAspect(asp)) {
 			asp.setId(Integer.toString(getLastId() + 1));
 
 			resiData.getReview().getAspects().add(asp);
@@ -383,23 +383,23 @@ public class AspectManagement {
 	/**
 	 * Removes an aspect form the list of aspects of the current review.
 	 * 
-	 * @param asp
-	 *            the aspect to remove
+	 * @param asp the aspect to remove
+	 *
+	 * @throws IllegalArgumentException if asp is not in the list
 	 */
 	public void removeAspect(Aspect asp) {
+		requireExistingAspect(asp);
 		AttendeeManagement attMgmt = Application.getInstance().getAttendeeMgmt();
 
-		if (asp.getId() != null) {
-			for (Attendee att : attMgmt.getAttendees()) {
-				if (attMgmt.hasAspect(asp, att)) {
+		for (Attendee att : attMgmt.getAttendees()) {
+			if (attMgmt.hasAspect(asp, att)) {
 					attMgmt.removeAspect(asp, att);
-				}
 			}
-
-			resiData.getReview().getAspects().remove(asp);
-
-			resiData.fireDataChanged();
 		}
+
+		resiData.getReview().getAspects().remove(asp);
+
+		resiData.fireDataChanged();
 	}
 
 	/**
@@ -412,9 +412,11 @@ public class AspectManagement {
 	 *            the new aspect
 	 * 
 	 * @return true, if the aspect was edited successfully
+	 * @throws IllegalArgumentException if oldAsp is null or if oldAsp is not in the aspect list
 	 */
 	public boolean editAspect(Aspect oldAsp, Aspect newAsp) {
-		if (resiData.getReview().getAspects().contains(oldAsp) && !isAspect(newAsp)) {
+		requireExistingAspect(oldAsp);
+		if (newAsp != null && !isAspect(newAsp)) {
 			String id = oldAsp.getId();
 			int index = resiData.getReview().getAspects().indexOf(oldAsp);
 
@@ -556,6 +558,21 @@ public class AspectManagement {
 		}
 
 		return categories;
+	}
+
+	/**
+	 *
+	 * @param asp the provided aspect
+	 * @throws IllegalArgumentException if aspect is null or if aspect is not in the aspect list
+	 */
+	private void requireExistingAspect(Aspect asp) {
+		if (!isExistingAspect(asp)) {
+			throw new IllegalArgumentException("no valid aspect provided");
+		}
+	}
+
+	private boolean isExistingAspect(Aspect asp) {
+		return asp != null && resiData.getReview().getAspects().contains(asp);
 	}
 
 }
