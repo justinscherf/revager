@@ -11,7 +11,7 @@ import org.revager.app.model.schema.Severities;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AspectManagementTest {
-	AspectManagement aspectManagement;
+	private AspectManagement aspectManagement;
 	private ResiData resiData = Data.getInstance().getResiData();
 
 	private Aspect createValidAspect() {
