@@ -112,8 +112,25 @@ public class ProtocolManagement {
 	 *            the meeting
 	 * 
 	 * @return the protocol
+	 *
+	 * @throws IllegalArgumentException
+	 *             if one of the parameters is null, if the end is before the
+	 *             start or if the meeting is not part of the current review
 	 */
 	public Protocol setProtocol(Calendar date, Calendar start, Calendar end, String location, Meeting meet) {
+		if (date == null) {
+			throw new IllegalArgumentException("The date of the protocol must not be null.");
+		}
+		if (start == null || end == null) {
+			throw new IllegalArgumentException("The start and end time of the protocol must not be null.");
+		}
+		if (end.before(start)) {
+			throw new IllegalArgumentException("The end of the protocol must not be before its start.");
+		}
+		if (location == null) {
+			throw new IllegalArgumentException("The location of the protocol must not be null.");
+		}
+
 		Protocol prot = new Protocol();
 
 		prot.setDate(date);
@@ -133,8 +150,22 @@ public class ProtocolManagement {
 	 *            the protocol
 	 * @param meet
 	 *            the meeting
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the protocol is null or if the meeting is null or not
+	 *             part of the current review
 	 */
 	public void setProtocol(Protocol prot, Meeting meet) {
+		if (prot == null) {
+			throw new IllegalArgumentException("The protocol must not be null.");
+		}
+		if (meet == null) {
+			throw new IllegalArgumentException("The meeting must not be null.");
+		}
+		if (!resiData.getReview().getMeetings().contains(meet)) {
+			throw new IllegalArgumentException("The meeting is not part of the current review.");
+		}
+
 		meet.setProtocol(prot);
 
 		Application.getInstance().getAttendeeMgmt().addDummyAttendee();
@@ -208,8 +239,23 @@ public class ProtocolManagement {
 	 *            the preparation time
 	 * @param prot
 	 *            the protocol
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the protocol is null, if the attendee is null or not part
+	 *             of the current review or if the preparation time is negative
 	 */
 	public void addAttendee(Attendee att, Duration prep, Protocol prot) {
+		if (prot == null) {
+			throw new IllegalArgumentException("The protocol must not be null.");
+		}
+		if (att == null) {
+			throw new IllegalArgumentException("The attendee must not be null.");
+		}
+		if (!resiData.getReview().getAttendees().contains(att)) {
+			throw new IllegalArgumentException("The attendee is not part of the current review.");
+		}
+		requireNonNegativeDuration(prep);
+
 		if (!isAttendee(att, prot)) {
 			AttendeeReference attRef = new AttendeeReference();
 			attRef.setAttendee(att.getId());
@@ -277,8 +323,17 @@ public class ProtocolManagement {
 	 *            the attendee
 	 * @param prot
 	 *            the protocol
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the attendee or the protocol is null or if the
+	 *             preparation time is negative
 	 */
 	public void setAttendeePrepTime(Duration dur, Attendee att, Protocol prot) {
+		if (att == null || prot == null) {
+			throw new IllegalArgumentException("The attendee and the protocol must not be null.");
+		}
+		requireNonNegativeDuration(dur);
+
 		for (AttendeeReference ar : prot.getAttendeeReferences()) {
 			if (ar.getAttendee().equals(att.getId())) {
 				ar.setPreparationTime(dur);
@@ -312,6 +367,22 @@ public class ProtocolManagement {
 	 */
 	public String getProtocolComment(Protocol prot) {
 		return prot.getComments();
+	}
+
+	/**
+	 * Ensures that the given preparation time is not negative. A missing
+	 * preparation time (null) is allowed.
+	 *
+	 * @param dur
+	 *            the preparation time
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the preparation time is negative
+	 */
+	private void requireNonNegativeDuration(Duration dur) {
+		if (dur != null && dur.getSign() < 0) {
+			throw new IllegalArgumentException("The preparation time must not be negative.");
+		}
 	}
 
 }

@@ -138,6 +138,9 @@ public class FindingManagement {
 	 *            the protocol
 	 * 
 	 * @return the added finding
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the protocol is null
 	 */
 	public Finding addFinding(String description, String severity, Protocol prot) {
 		Finding finding = new Finding();
@@ -154,9 +157,20 @@ public class FindingManagement {
 	 * @param prot
 	 *            the protocol
 	 * 
-	 * @return the added finding
+	 * @return the added finding; null if the finding is already part of the
+	 *         protocol
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the finding or the protocol is null
 	 */
 	public Finding addFinding(Finding find, Protocol prot) {
+		if (find == null) {
+			throw new IllegalArgumentException("The finding must not be null.");
+		}
+		if (prot == null) {
+			throw new IllegalArgumentException("The protocol must not be null.");
+		}
+
 		if (prot.addFinding(find)) {
 			find.setId(getLastId() + 1);
 			resiData.fireDataChanged();
@@ -172,8 +186,14 @@ public class FindingManagement {
 	 *            the finding to remove
 	 * @param prot
 	 *            the protocol
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the protocol is null or if the finding is null or not
+	 *             part of the protocol
 	 */
 	public void removeFinding(Finding find, Protocol prot) {
+		requireExistingFinding(find, prot);
+
 		prot.removeFinding(find);
 		resiData.fireDataChanged();
 	}
@@ -455,8 +475,14 @@ public class FindingManagement {
 	 *            the finding
 	 * @param prot
 	 *            the protocol
+	 * 
+	 * @throws IllegalArgumentException
+	 *             if the protocol is null or if the finding is null or not
+	 *             part of the protocol
 	 */
 	public void pushUpFinding(Finding find, Protocol prot) {
+		requireExistingFinding(find, prot);
+
 		if (!isTopFinding(find, prot)) {
 			int index = prot.getFindings().indexOf(find);
 			prot.getFindings().remove(index);
@@ -472,8 +498,14 @@ public class FindingManagement {
 	 *            the finding
 	 * @param prot
 	 *            the protocol
+	 * 
+	 * @throws IllegalArgumentException
+	 *             if the protocol is null or if the finding is null or not
+	 *             part of the protocol
 	 */
 	public void pushDownFinding(Finding find, Protocol prot) {
+		requireExistingFinding(find, prot);
+
 		if (!isBottomFinding(find, prot)) {
 			int index = prot.getFindings().indexOf(find);
 			prot.getFindings().remove(index);
@@ -489,8 +521,14 @@ public class FindingManagement {
 	 *            the finding
 	 * @param prot
 	 *            the protocol
+	 * 
+	 * @throws IllegalArgumentException
+	 *             if the protocol is null or if the finding is null or not
+	 *             part of the protocol
 	 */
 	public void pushTopFinding(Finding find, Protocol prot) {
+		requireExistingFinding(find, prot);
+
 		if (!isTopFinding(find, prot)) {
 			int index = prot.getFindings().indexOf(find);
 			prot.getFindings().remove(index);
@@ -506,9 +544,15 @@ public class FindingManagement {
 	 *            the finding
 	 * @param prot
 	 *            the protocol
+	 * 
+	 * @throws IllegalArgumentException
+	 *             if the protocol is null or if the finding is null or not
+	 *             part of the protocol
 	 */
 	public void pushBottomFinding(Finding find, Protocol prot) {
-		if (!isTopFinding(find, prot)) {
+		requireExistingFinding(find, prot);
+
+		if (!isBottomFinding(find, prot)) {
 			int index = prot.getFindings().indexOf(find);
 			prot.getFindings().remove(index);
 			prot.getFindings().add(prot.getFindings().size(), find);
@@ -543,6 +587,30 @@ public class FindingManagement {
 	public boolean isBottomFinding(Finding find, Protocol prot) {
 		int index = prot.getFindings().indexOf(find);
 		return index == prot.getFindings().size() - 1;
+	}
+
+	/**
+	 * Ensures that the given finding is part of the given protocol.
+	 *
+	 * @param find
+	 *            the finding
+	 * @param prot
+	 *            the protocol
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the protocol is null or if the finding is null or not
+	 *             part of the protocol
+	 */
+	private void requireExistingFinding(Finding find, Protocol prot) {
+		if (prot == null) {
+			throw new IllegalArgumentException("The protocol must not be null.");
+		}
+		if (find == null) {
+			throw new IllegalArgumentException("The finding must not be null.");
+		}
+		if (!prot.getFindings().contains(find)) {
+			throw new IllegalArgumentException("The finding is not part of the protocol.");
+		}
 	}
 
 }

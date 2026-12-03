@@ -363,6 +363,10 @@ public class AttendeeManagement {
 	 *            the aspects of the attendee
 	 * 
 	 * @return the added attendee
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the name is null or empty, if contact or role is null or
+	 *             if the list of aspects contains null
 	 */
 	public Attendee addAttendee(String name, String contact, Role role, List<Aspect> aspects) {
 		Attendee attendee = new Attendee();
@@ -375,6 +379,9 @@ public class AttendeeManagement {
 			AspectsIds aspIds = new AspectsIds();
 
 			for (Aspect a : aspects) {
+				if (a == null) {
+					throw new IllegalArgumentException("The list of aspects must not contain null.");
+				}
 				aspIds.getAspectIds().add(a.getId());
 			}
 
@@ -417,9 +424,15 @@ public class AttendeeManagement {
 	 * @param att
 	 *            the attendee to add
 	 * 
-	 * @return the added attendee
+	 * @return the added attendee; null if the attendee already exists
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the attendee is null, if its name is null or empty or if
+	 *             its contact or role is null
 	 */
 	public Attendee addAttendee(Attendee att) {
+		requireValidAttendee(att);
+
 		Attendee attendee = null;
 
 		if (!resiData.getReview().getAttendees().contains(att) && !isAttendee(att)) {
@@ -458,8 +471,13 @@ public class AttendeeManagement {
 	 * 
 	 * @param att
 	 *            attendee which should be removed from the review
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the attendee is null or not part of the current review
 	 */
 	public void removeAttendee(Attendee att) {
+		requireExistingAttendee(att);
+
 		if (isAttendeeRemovable(att)) {
 			resiData.getReview().getAttendees().remove(att);
 
@@ -475,10 +493,18 @@ public class AttendeeManagement {
 	 * @param newAtt
 	 *            the new attendee
 	 * 
-	 * @return true, if editing of the given old attendee was succesful
+	 * @return true, if editing of the given old attendee was succesful; false
+	 *         if the new attendee already exists
+	 *
+	 * @throws IllegalArgumentException
+	 *             if oldAtt is null or not part of the current review or if
+	 *             newAtt is null or contains invalid data
 	 */
 	public boolean editAttendee(Attendee oldAtt, Attendee newAtt) {
-		if (resiData.getReview().getAttendees().contains(oldAtt) && !isAttendee(newAtt)) {
+		requireExistingAttendee(oldAtt);
+		requireValidAttendee(newAtt);
+
+		if (!isAttendee(newAtt)) {
 			String id = oldAtt.getId();
 			int index = resiData.getReview().getAttendees().indexOf(oldAtt);
 
@@ -659,8 +685,14 @@ public class AttendeeManagement {
 	 *            the attendee
 	 * @param asp
 	 *            the aspect to push
+	 * 
+	 * @throws IllegalArgumentException
+	 *             if att is null or not part of the current review or if asp
+	 *             is null or not assigned to the attendee
 	 */
 	public void pushUpAspect(Attendee att, Aspect asp) {
+		requireAspectOfAttendee(att, asp);
+
 		if (!isTopAspect(att, asp)) {
 			int index = getAspects(att).indexOf(asp);
 
@@ -678,8 +710,14 @@ public class AttendeeManagement {
 	 *            the attendee
 	 * @param asp
 	 *            the aspect to push
+	 * 
+	 * @throws IllegalArgumentException
+	 *             if att is null or not part of the current review or if asp
+	 *             is null or not assigned to the attendee
 	 */
 	public void pushDownAspect(Attendee att, Aspect asp) {
+		requireAspectOfAttendee(att, asp);
+
 		if (!isBottomAspect(att, asp)) {
 			int index = getAspects(att).indexOf(asp);
 
@@ -698,8 +736,14 @@ public class AttendeeManagement {
 	 *            the attendee
 	 * @param asp
 	 *            the aspect to push
+	 * 
+	 * @throws IllegalArgumentException
+	 *             if att is null or not part of the current review or if asp
+	 *             is null or not assigned to the attendee
 	 */
 	public void pushTopAspect(Attendee att, Aspect asp) {
+		requireAspectOfAttendee(att, asp);
+
 		if (!isTopAspect(att, asp)) {
 			int index = getAspects(att).indexOf(asp);
 
@@ -718,8 +762,14 @@ public class AttendeeManagement {
 	 *            the attendee
 	 * @param asp
 	 *            the aspect to push
+	 * 
+	 * @throws IllegalArgumentException
+	 *             if att is null or not part of the current review or if asp
+	 *             is null or not assigned to the attendee
 	 */
 	public void pushBottomAspect(Attendee att, Aspect asp) {
+		requireAspectOfAttendee(att, asp);
+
 		if (!isBottomAspect(att, asp)) {
 			int index = getAspects(att).indexOf(asp);
 
@@ -833,6 +883,72 @@ public class AttendeeManagement {
 		}
 
 		return strengths;
+	}
+
+	/**
+	 * Ensures that the given attendee is part of the current review.
+	 *
+	 * @param att
+	 *            the attendee to check
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the attendee is null or not part of the current review
+	 */
+	private void requireExistingAttendee(Attendee att) {
+		if (att == null) {
+			throw new IllegalArgumentException("The attendee must not be null.");
+		}
+		if (!resiData.getReview().getAttendees().contains(att)) {
+			throw new IllegalArgumentException("The attendee is not part of the current review.");
+		}
+	}
+
+	/**
+	 * Ensures that the given attendee contains all necessary data.
+	 *
+	 * @param att
+	 *            the attendee to check
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the attendee is null, if its name is null or empty or if
+	 *             its contact or role is null
+	 */
+	private void requireValidAttendee(Attendee att) {
+		if (att == null) {
+			throw new IllegalArgumentException("The attendee must not be null.");
+		}
+		if (att.getName() == null || att.getName().trim().isEmpty()) {
+			throw new IllegalArgumentException("The name of the attendee must not be empty.");
+		}
+		if (att.getContact() == null) {
+			throw new IllegalArgumentException("The contact of the attendee must not be null.");
+		}
+		if (att.getRole() == null) {
+			throw new IllegalArgumentException("The role of the attendee must not be null.");
+		}
+	}
+
+	/**
+	 * Ensures that the given aspect is assigned to the given attendee.
+	 *
+	 * @param att
+	 *            the attendee
+	 * @param asp
+	 *            the aspect
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the attendee is null or not part of the current review or
+	 *             if the aspect is null or not assigned to the attendee
+	 */
+	private void requireAspectOfAttendee(Attendee att, Aspect asp) {
+		requireExistingAttendee(att);
+
+		if (asp == null) {
+			throw new IllegalArgumentException("The aspect must not be null.");
+		}
+		if (!getAspects(att).contains(asp)) {
+			throw new IllegalArgumentException("The aspect is not assigned to the attendee.");
+		}
 	}
 
 }

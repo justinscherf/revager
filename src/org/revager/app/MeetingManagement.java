@@ -135,6 +135,10 @@ public class MeetingManagement {
 	 *            the location
 	 * 
 	 * @return the meeting
+	 *
+	 * @throws IllegalArgumentException
+	 *             if one of the parameters is null or if the end is before the
+	 *             start
 	 */
 	public Meeting addMeeting(Calendar date, Calendar start, Calendar end, String location) {
 		Meeting meeting = new Meeting();
@@ -154,8 +158,14 @@ public class MeetingManagement {
 	 * 
 	 * @param meet
 	 *            the meeting
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the meeting is null, if date, start, end or location of
+	 *             the meeting are null or if the end is before the start
 	 */
 	public void addMeeting(Meeting meet) {
+		requireValidMeeting(meet);
+
 		if (meet.getComments() == null) {
 			meet.setComments("");
 		}
@@ -200,17 +210,58 @@ public class MeetingManagement {
 	 *            the old meeting
 	 * @param newMeet
 	 *            the new meeting
+	 *
+	 * @throws IllegalArgumentException
+	 *             if oldMeet is null or not part of the current review, if
+	 *             newMeet is null or if date, start, end or location of
+	 *             newMeet are null or if its end is before its start
 	 */
 	public void editMeeting(Meeting oldMeet, Meeting newMeet) {
 		List<Meeting> meetings = resiData.getReview().getMeetings();
 
-		if (meetings.contains(oldMeet)) {
-			int index = meetings.indexOf(oldMeet);
+		if (oldMeet == null) {
+			throw new IllegalArgumentException("The meeting to edit must not be null.");
+		}
+		if (!meetings.contains(oldMeet)) {
+			throw new IllegalArgumentException("The meeting to edit is not part of the current review.");
+		}
+		requireValidMeeting(newMeet);
 
-			meetings.remove(oldMeet);
-			meetings.add(index, newMeet);
+		int index = meetings.indexOf(oldMeet);
 
-			resiData.fireDataChanged();
+		meetings.remove(oldMeet);
+		meetings.add(index, newMeet);
+
+		resiData.fireDataChanged();
+	}
+
+	/**
+	 * Ensures that the given meeting contains all necessary data and that its
+	 * end is not before its start. Start and end may be equal (e.g. the dummy
+	 * meeting).
+	 *
+	 * @param meet
+	 *            the meeting to check
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the meeting or one of its planned values is null or if
+	 *             the end is before the start
+	 */
+	private void requireValidMeeting(Meeting meet) {
+		if (meet == null) {
+			throw new IllegalArgumentException("The meeting must not be null.");
+		}
+		if (meet.getPlannedDate() == null) {
+			throw new IllegalArgumentException("The date of the meeting must not be null.");
+		}
+		if (meet.getPlannedStart() == null || meet.getPlannedEnd() == null) {
+			throw new IllegalArgumentException("The start and end time of the meeting must not be null.");
+		}
+		if (meet.getPlannedLocation() == null) {
+			throw new IllegalArgumentException("The location of the meeting must not be null.");
+		}
+		if (meet.getPlannedEnd().before(meet.getPlannedStart())) {
+			throw new IllegalArgumentException("The end of the meeting must not be before its start.");
 		}
 	}
 

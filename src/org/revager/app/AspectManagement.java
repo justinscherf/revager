@@ -393,7 +393,7 @@ public class AspectManagement {
 
 		for (Attendee att : attMgmt.getAttendees()) {
 			if (attMgmt.hasAspect(asp, att)) {
-					attMgmt.removeAspect(asp, att);
+				attMgmt.removeAspect(asp, att);
 			}
 		}
 
@@ -438,8 +438,12 @@ public class AspectManagement {
 	 * 
 	 * @param asp
 	 *            the aspect to push
+	 *
+	 * @throws IllegalArgumentException if asp is null or not part of the current review
 	 */
 	public void pushUpAspect(Aspect asp) {
+		requireExistingAspect(asp);
+
 		if (!isTopAspect(asp)) {
 			int index = resiData.getReview().getAspects().indexOf(asp);
 
@@ -455,8 +459,12 @@ public class AspectManagement {
 	 * 
 	 * @param asp
 	 *            the aspect to push
+	 * 
+	 * @throws IllegalArgumentException if asp is null or not part of the current review
 	 */
 	public void pushDownAspect(Aspect asp) {
+		requireExistingAspect(asp);
+
 		if (!isBottomAspect(asp)) {
 			int index = resiData.getReview().getAspects().indexOf(asp);
 
@@ -473,8 +481,12 @@ public class AspectManagement {
 	 * 
 	 * @param asp
 	 *            the aspect to push
+	 * 
+	 * @throws IllegalArgumentException if asp is null or not part of the current review
 	 */
 	public void pushTopAspect(Aspect asp) {
+		requireExistingAspect(asp);
+
 		if (!isTopAspect(asp)) {
 			int index = resiData.getReview().getAspects().indexOf(asp);
 
@@ -491,8 +503,12 @@ public class AspectManagement {
 	 * 
 	 * @param asp
 	 *            the aspect to push
+	 * 
+	 * @throws IllegalArgumentException if asp is null or not part of the current review
 	 */
 	public void pushBottomAspect(Aspect asp) {
+		requireExistingAspect(asp);
+
 		if (!isBottomAspect(asp)) {
 			int index = resiData.getReview().getAspects().indexOf(asp);
 
@@ -566,13 +582,12 @@ public class AspectManagement {
 	 * @throws IllegalArgumentException if aspect is null or if aspect is not in the aspect list
 	 */
 	private void requireExistingAspect(Aspect asp) {
-		if (!isExistingAspect(asp)) {
-			throw new IllegalArgumentException("no valid aspect provided");
+		if (asp == null) {
+			throw new IllegalArgumentException("The aspect must not be null.");
 		}
-	}
-
-	private boolean isExistingAspect(Aspect asp) {
-		return asp != null && resiData.getReview().getAspects().contains(asp);
+		if (!resiData.getReview().getAspects().contains(asp)) {
+			throw new IllegalArgumentException("The aspect is not part of the current review.");
+		}
 	}
 
 }

@@ -110,11 +110,11 @@ public class SeverityManagement {
 	 * @return true, if the given severity exists
 	 */
 	public boolean isSeverity(String sev) {
-		if (getDefLangSeverities().contains(Data.getDefLangSeverity(sev))) {
-			return true;
-		} else {
+		if (sev == null) {
 			return false;
 		}
+
+		return getDefLangSeverities().contains(Data.getDefLangSeverity(sev));
 	}
 
 	private List<String> getDefLangSeverities() {
@@ -141,8 +141,15 @@ public class SeverityManagement {
 	 * 
 	 * @param sev
 	 *            the severity to add
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the severity is null or empty
 	 */
 	public void addSeverity(String sev) {
+		if (sev == null || sev.trim().isEmpty()) {
+			throw new IllegalArgumentException("The severity must not be empty.");
+		}
+
 		sev = Data.getDefLangSeverity(sev.trim());
 
 		if (!isSeverity(sev)) {
@@ -200,8 +207,13 @@ public class SeverityManagement {
 	 * 
 	 * @param sev
 	 *            the severity
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the severity is null or not part of the current review
 	 */
 	public void removeSeverity(String sev) {
+		requireExistingSeverity(sev);
+
 		sev = Data.getDefLangSeverity(sev);
 
 		if (isSeverityRemovable(sev)) {
@@ -233,8 +245,18 @@ public class SeverityManagement {
 	 *            the old severity
 	 * @param newSev
 	 *            the new severity
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the old severity is null or not part of the current review
+	 *             or if the new severity is null or empty
 	 */
 	public void editSeverity(String oldSev, String newSev) {
+		requireExistingSeverity(oldSev);
+
+		if (newSev == null || newSev.trim().isEmpty()) {
+			throw new IllegalArgumentException("The severity must not be empty.");
+		}
+
 		newSev = Data.getDefLangSeverity(newSev.trim());
 		oldSev = Data.getDefLangSeverity(oldSev);
 
@@ -277,8 +299,13 @@ public class SeverityManagement {
 	 * 
 	 * @param sev
 	 *            the severity to push
+	 * 
+	 * @throws IllegalArgumentException
+	 *             if the severity is null or not part of the current review
 	 */
 	public void pushUpSeverity(String sev) {
+		requireExistingSeverity(sev);
+
 		sev = Data.getDefLangSeverity(sev);
 
 		if (!isTopSeverity(sev)) {
@@ -296,8 +323,13 @@ public class SeverityManagement {
 	 * 
 	 * @param sev
 	 *            the severity to push
+	 * 
+	 * @throws IllegalArgumentException
+	 *             if the severity is null or not part of the current review
 	 */
 	public void pushDownSeverity(String sev) {
+		requireExistingSeverity(sev);
+
 		sev = Data.getDefLangSeverity(sev);
 
 		if (!isBottomSeverity(sev)) {
@@ -316,8 +348,13 @@ public class SeverityManagement {
 	 * 
 	 * @param sev
 	 *            the severity to push
+	 * 
+	 * @throws IllegalArgumentException
+	 *             if the severity is null or not part of the current review
 	 */
 	public void pushTopSeverity(String sev) {
+		requireExistingSeverity(sev);
+
 		sev = Data.getDefLangSeverity(sev);
 
 		if (!isTopSeverity(sev)) {
@@ -336,8 +373,13 @@ public class SeverityManagement {
 	 * 
 	 * @param sev
 	 *            the severity to push
+	 * 
+	 * @throws IllegalArgumentException
+	 *             if the severity is null or not part of the current review
 	 */
 	public void pushBottomSeverity(String sev) {
+		requireExistingSeverity(sev);
+
 		sev = Data.getDefLangSeverity(sev);
 
 		if (!isBottomSeverity(sev)) {
@@ -389,6 +431,24 @@ public class SeverityManagement {
 			return true;
 		} else {
 			return false;
+		}
+	}
+
+	/**
+	 * Ensures that the given severity is part of the current review.
+	 *
+	 * @param sev
+	 *            the severity (localized or default language)
+	 *
+	 * @throws IllegalArgumentException
+	 *             if the severity is null or not part of the current review
+	 */
+	private void requireExistingSeverity(String sev) {
+		if (sev == null) {
+			throw new IllegalArgumentException("The severity must not be null.");
+		}
+		if (!isSeverity(sev)) {
+			throw new IllegalArgumentException("The severity is not part of the current review.");
 		}
 	}
 
