@@ -23,14 +23,15 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
-
-import javax.swing.AbstractAction;
+import javax.swing.*;
 
 import org.revager.app.Application;
 import org.revager.app.model.schema.Meeting;
 import org.revager.gui.UI;
 import org.revager.gui.dialogs.MeetingDialog;
 import org.revager.tools.GUITools;
+
+import static org.revager.app.model.Data.translate;
 
 /**
  * The Class ConfirmMeetingAction.
@@ -79,16 +80,19 @@ public class ConfirmMeetingAction extends AbstractAction {
 		newMeeting.setPlannedEnd(end);
 		newMeeting.setPlannedLocation(meetDialog.getLocationTxt());
 		newMeeting.setCanceled(meetDialog.getCanceled());
-		Application.getInstance().getReviewMgmt().setRecommendation("");
-
-		if (meetDialog.isNewMeeting()) {
-			Application.getInstance().getMeetingMgmt().addMeeting(newMeeting);
-			newMeeting.setComments("");
-		} else {
-			newMeeting.setComments(currentMeeting.getComments());
-			newMeeting.setProtocol(currentMeeting.getProtocol());
-			Application.getInstance().getMeetingMgmt().editMeeting(currentMeeting, newMeeting);
-
+		try {
+			if (meetDialog.isNewMeeting()) {
+				Application.getInstance().getMeetingMgmt().addMeeting(newMeeting);
+				newMeeting.setComments("");
+			} else {
+				newMeeting.setComments(currentMeeting.getComments());
+				newMeeting.setProtocol(currentMeeting.getProtocol());
+				Application.getInstance().getMeetingMgmt().editMeeting(currentMeeting, newMeeting);
+			}
+			Application.getInstance().getReviewMgmt().setRecommendation("");
+		} catch (IllegalArgumentException ex) {
+			JOptionPane.showMessageDialog(meetDialog, GUITools.getMessagePane(ex.getMessage()), translate("Error"), JOptionPane.ERROR_MESSAGE);
+			return;
 		}
 
 		UI.getInstance().getMainFrame().updateMeetingsTree();

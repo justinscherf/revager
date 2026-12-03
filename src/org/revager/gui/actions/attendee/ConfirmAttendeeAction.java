@@ -111,6 +111,7 @@ public class ConfirmAttendeeAction extends AbstractAction {
 			} catch (DataException e) {
 				JOptionPane.showMessageDialog(attDialog, GUITools.getMessagePane(e.getMessage()), translate("Error"),
 						JOptionPane.ERROR_MESSAGE);
+				return; // so that the attendee is not put in the review
 			}
 
 			/*
@@ -124,21 +125,30 @@ public class ConfirmAttendeeAction extends AbstractAction {
 
 			if (currAtt == null) {
 				if (!Application.getInstance().getAttendeeMgmt().isAttendee(newAtt)) {
-					Application.getInstance().getAttendeeMgmt().addAttendee(attName, attContact, attRole, null);
+					try {
+						Application.getInstance().getAttendeeMgmt().addAttendee(attName, attContact, attRole, null);
+					} catch (IllegalArgumentException e) {
+						JOptionPane.showMessageDialog(attDialog, GUITools.getMessagePane(e.getMessage()), translate("Error"), JOptionPane.ERROR_MESSAGE);
+						return;
+					}
 				} else {
 					attDialog.setMessage(translate(
 							"There is an attendee with the given information already existing. Please change the name, the contact information or the role of the attendee you would like to add."));
-
 					return;
 				}
 			} else {
 				newAtt.setAspects(currAtt.getAspects());
 
 				if (Application.getInstance().getAttendeeComp().compare(currAtt, newAtt) != 0) {
-					if (!Application.getInstance().getAttendeeMgmt().editAttendee(currAtt, newAtt)) {
-						attDialog.setMessage(translate(
-								"There is an attendee with the given information already existing. Please change the name, the contact information or the role of the attendee you would like to add."));
+					try {
+						if (!Application.getInstance().getAttendeeMgmt().editAttendee(currAtt, newAtt)) {
+							attDialog.setMessage(translate(
+									"There is an attendee with the given information already existing. Please change the name, the contact information or the role of the attendee you would like to add."));
 
+							return;
+						}
+					} catch (IllegalArgumentException e) {
+						JOptionPane.showMessageDialog(attDialog, GUITools.getMessagePane(e.getMessage()), translate("Error"), JOptionPane.ERROR_MESSAGE);
 						return;
 					}
 				}
